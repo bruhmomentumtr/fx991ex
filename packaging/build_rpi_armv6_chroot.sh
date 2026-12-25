@@ -30,7 +30,7 @@ PYI_DIR="$(find /tmp/pyi_src -maxdepth 1 -type d -name 'pyinstaller-*' | head -n
   python3 ./waf distclean all || { cat build/config.log || true; exit 1; }
 )
 
-pip3 install --break-system-packages --no-cache-dir altgraph pyinstaller-hooks-contrib
+pip3 install --break-system-packages --no-cache-dir altgraph pyinstaller-hooks-contrib hatchling
 pip3 install --break-system-packages --no-cache-dir --no-build-isolation --no-deps "${PYI_DIR}"
 
 echo "=== Building low-RAM onedir ARMv6 bundle (Pi Zero / Pi 1 friendly) ==="
