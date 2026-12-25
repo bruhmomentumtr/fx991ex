@@ -159,7 +159,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            mmdebstrap qemu-user-static binfmt-support gpg curl
+            mmdebstrap qemu-user-binfmt gpg curl
 
       - name: Bootstrap genuine Raspbian Bookworm ARMv6 rootfs (archive.raspbian.org)
         run: |
@@ -177,7 +177,7 @@ jobs:
       - name: Test & build verified ARMv6 bundle inside Raspbian chroot
         run: |
           chmod +x packaging/build_rpi_armv6_chroot.sh
-          sudo cp /usr/bin/qemu-arm-static /tmp/raspbian-armv6/usr/bin/
+          [ -f /usr/bin/qemu-arm-static ] && sudo cp /usr/bin/qemu-arm-static /tmp/raspbian-armv6/usr/bin/ || true
           sudo cp /etc/resolv.conf /tmp/raspbian-armv6/etc/resolv.conf
           sudo mkdir -p /tmp/raspbian-armv6/work
           sudo mount --bind "${{ github.workspace }}" /tmp/raspbian-armv6/work
