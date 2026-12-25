@@ -53,11 +53,19 @@ QT_QPA_PLATFORM=offscreen MPLBACKEND=QtAgg QT_API=pyqt6 PYTHONPATH=src pytest -v
 
 echo "=== Installing PyInstaller for ${TARGET_ARCH} ==="
 if [ "${TARGET_ARCH}" = "armv6" ]; then
-  # Compile PyInstaller C bootloader natively for ARMv6 + VFPv2 (Pi 1 / Pi Zero / Zero W compatible)
-  export CFLAGS="-march=armv6 -mfpu=vfp -mfloat-abi=hard"
-  export LDFLAGS="-march=armv6 -mfpu=vfp -mfloat-abi=hard"
-  export PYINSTALLER_COMPILE_BOOTLOADER=1
-  pip3 install --break-system-packages --no-cache-dir --no-binary pyinstaller "pyinstaller>=6.10.0"
+  # Raspbian Bookworm gcc natively targets ARMv6 + VFPv2 + hard-float (Pi 1 / Pi Zero compatible)
+  gcc -v 2>&1 | grep -E "with-arch|with-fpu|with-float" || true
+  unset CFLAGS LDFLAGS
+  rm -rf /tmp/pyi_src && mkdir -p /tmp/pyi_src
+  pip3 download --no-deps --no-binary :all: -d /tmp/pyi_src "pyinstaller>=6.10.0"
+  tar -xzf /tmp/pyi_src/pyinstaller-*.tar.gz -C /tmp/pyi_src
+  PYI_DIR="$(find /tmp/pyi_src -maxdepth 1 -type d -name 'pyinstaller-*' | head -n 1)"
+  (
+    cd "${PYI_DIR}/bootloader"
+    python3 ./waf distclean all --target-arch=32bit --no-lsb || { cat build/config.log || true; exit 1; }
+  )
+  pip3 install --break-system-packages --no-cache-dir altgraph pyinstaller-hooks-contrib packaging
+  pip3 install --break-system-packages --no-cache-dir --no-build-isolation --no-deps "${PYI_DIR}"
 else
   pip3 install --break-system-packages --no-cache-dir "pyinstaller>=6.10.0"
 fi
