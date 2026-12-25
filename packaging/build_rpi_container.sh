@@ -10,11 +10,11 @@ export DEBIAN_FRONTEND=noninteractive
 echo "=== Environment ==="
 uname -a
 dpkg --print-architecture
-python3 --version
 
 echo "=== Installing native Raspberry Pi OS Bookworm dependencies ==="
 apt-get update
 apt-get install -y --no-install-recommends \
+  python3 \
   python3-pyqt6 \
   python3-sympy \
   python3-numpy \
@@ -27,6 +27,7 @@ apt-get install -y --no-install-recommends \
   build-essential \
   zlib1g-dev \
   binutils \
+  file \
   libegl1 \
   libgl1 \
   libxkbcommon0 \
@@ -39,6 +40,8 @@ apt-get install -y --no-install-recommends \
   libxcb-keysyms1 \
   libxcb-render-util0 \
   libxcb-shape0
+
+python3 --version
 
 echo "=== Verifying native Python binary architecture ==="
 if [ "${TARGET_ARCH}" = "armv6" ]; then
