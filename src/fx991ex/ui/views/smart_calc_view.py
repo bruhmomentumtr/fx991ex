@@ -1,9 +1,10 @@
-"""Flagship Smart Calculate View: WolframAlpha Query Bar + Natural Display + Photomath Steps + ClassWiz Keypad."""
+"""Flagship Smart Calculate View: 2D Natural Textbook Visual Editor + Photomath Instant Actions + ClassWiz Keypad."""
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -17,28 +18,50 @@ from PySide6.QtWidgets import (
 
 from ...core.calculator import ScientificCalculator
 from ...core.history import HistoryManager
-from ...core.parser import parse_math, safe_to_latex
+from ...core.math_ast import MatrixNode
 from ...core.smart_solver import SmartResponse, SmartSolver
 from ...i18n import tr
 from ..widgets.keypad import ClassWizKeypad
+from ..widgets.math_editor import VisualMathEditor
 from ..widgets.plot_canvas import MathPlotCanvas
-from ..widgets.result_cards import MathLabel, ResultPodCard, StepByStepWidget
+from ..widgets.result_cards import ResultPodCard, StepByStepWidget
 
-QUICK_EXAMPLES = [
-    ("Kuadratik", "x^2 - 5x + 6 = 0"),
-    ("Türev", "diff x^3 * sin(x)"),
-    ("Belirli İntegral", "integrate sin(x) from 0 to pi"),
-    ("Limit", "limit (sin(x))/x as x->0"),
-    ("ODE", "ode y'' + 4*y = 0"),
-    ("Birim", "120 km/h to m/s"),
-    ("Kimya", "molar mass H2SO4"),
-    ("Asal", "prime factors 2520"),
-    ("Casio Trig", "sin(30) + cos(60) + sqrt(3)/2"),
+# Visual template buttons (Photomath / Casio V.P.A.M. one-click box inserters)
+VISUAL_TEMPLATES: list[tuple[str, str, str]] = [
+    ("a/b", "frac", "Kesir (Pay / Payda kutuları — / tuşu)"),
+    ("√□", "sqrt", "Karekök"),
+    ("ⁿ√□", "nroot", "n. Dereceden Kök"),
+    ("x²", "sq", "Karesi"),
+    ("x^□", "pow", "Üs / Kuvvet (^ tuşu)"),
+    ("log□(□)", "log_base", "Tabanlı Logaritma"),
+    ("|□|", "abs", "Mutlak Değer"),
+    ("d/dx", "deriv", "Türev Şablonu"),
+    ("∫ₐᵇ", "int_def", "Belirli İntegral Şablonu"),
+    ("∫ dx", "int_indef", "Belirsiz İntegral Şablonu"),
+    ("lim", "limit", "Limit Şablonu"),
+    ("∑", "sum", "Toplam Sembolü"),
+    ("∏", "prod", "Çarpım Sembolü"),
+    ("[2×2]", "mat2", "2×2 Matris Kutusu"),
+    ("[3×3]", "mat3", "3×3 Matris Kutusu"),
+]
+
+# Visual Quick Examples loaded directly as editable 2D textbook boxes!
+VISUAL_EXAMPLES: list[tuple[str, str, str]] = [
+    ("Kuadratik", "latex", r"x^{2} - 5x + 6 = 0"),
+    ("Kesirli Denklem", "latex", r"\frac{x^{2}-1}{x-1} = 5"),
+    ("Türev", "latex", r"\frac{d}{dx}\left(x^{3}\cdot\sin(x)\right)"),
+    ("Belirli İntegral", "latex", r"\int_{0}^{\pi} \sin(x)\,dx"),
+    ("Limit", "latex", r"\lim_{x \to 0} \frac{\sin(x)}{x}"),
+    ("Toplam ∑", "latex", r"\sum_{k=1}^{100} k^{2}"),
+    ("Matris 2×2", "latex", r"\begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}"),
+    ("Casio Trig", "latex", r"\sin(30) + \frac{\sqrt{3}}{2}"),
+    ("Birim", "text", "120 km/h to m/s"),
+    ("Kimya", "text", "molar mass H2SO4"),
 ]
 
 
 class SmartCalcView(QWidget):
-    """Main all-in-one calculator + WolframAlpha pods + Photomath steps + Casio fx-991EX keypad."""
+    """Casio Natural-V.P.A.M. 2D Visual Math Editor + Photomath Instant Solver + WolframAlpha Pods."""
 
     history_added = Signal()
 
@@ -54,83 +77,135 @@ class SmartCalcView(QWidget):
         self.solver = solver
         self.history = history
         self._last_response: SmartResponse | None = None
+        self._syncing_latex = False
+
+        # Debounce timer for Photomath-style live auto-solve as user fills visual boxes
+        self._auto_timer = QTimer(self)
+        self._auto_timer.setSingleShot(True)
+        self._auto_timer.setInterval(480)
+        self._auto_timer.timeout.connect(self._auto_solve_if_ready)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 14, 16, 14)
-        root.setSpacing(10)
+        root.setContentsMargins(16, 12, 16, 12)
+        root.setSpacing(8)
 
-        # --- Universal WolframAlpha-style Query Input Bar ---
-        input_row = QHBoxLayout()
-        input_row.setSpacing(8)
-        self.input_edit = QLineEdit()
-        self.input_edit.setObjectName("SmartInput")
-        self.input_edit.setPlaceholderText(tr("smart_placeholder"))
-        self.input_edit.returnPressed.connect(self.solve_current)
-        self.input_edit.textChanged.connect(self._update_live_preview)
-        input_row.addWidget(self.input_edit, stretch=1)
+        # --- HERO: 2D Natural Textbook Visual Editor (Click any □ box and type!) ---
+        editor_header = QHBoxLayout()
+        ed_title = QLabel("📘 Doğal Kitap Ekranı (Tıkla, Kutucukları Doldur — Otomatik Çöz)")
+        ed_title.setStyleSheet("font-weight: 700; font-size: 13px;")
+        editor_header.addWidget(ed_title)
+        editor_header.addStretch()
 
-        self.solve_btn = QPushButton(f"⚡ {tr('solve_btn')}")
-        self.solve_btn.setObjectName("PrimaryBtn")
-        self.solve_btn.setMinimumHeight(44)
-        self.solve_btn.clicked.connect(self.solve_current)
-        input_row.addWidget(self.solve_btn)
+        self.vars_lbl = QLabel("Ans = 0  |  M = 0  |  DEG · NORM")
+        self.vars_lbl.setObjectName("Muted")
+        editor_header.addWidget(self.vars_lbl)
 
-        self.clear_btn = QPushButton(tr("clear_btn"))
-        self.clear_btn.setMinimumHeight(44)
-        self.clear_btn.clicked.connect(self.clear_all)
-        input_row.addWidget(self.clear_btn)
+        self.auto_solve_chk = QCheckBox("Canlı Çöz")
+        self.auto_solve_chk.setChecked(True)
+        self.auto_solve_chk.setToolTip("Kutucukları doldurur doldurmaz otomatik çöz (Photomath modu)")
+        editor_header.addWidget(self.auto_solve_chk)
+
+        self.latex_toggle_btn = QPushButton("LaTeX / Metin")
+        self.latex_toggle_btn.setObjectName("SmallBtn")
+        self.latex_toggle_btn.setCheckable(True)
+        self.latex_toggle_btn.setChecked(True)
+        self.latex_toggle_btn.clicked.connect(self._toggle_latex_bar)
+        editor_header.addWidget(self.latex_toggle_btn)
 
         self.keypad_toggle_btn = QPushButton(f"⌨ {tr('keypad_toggle')}")
+        self.keypad_toggle_btn.setObjectName("SmallBtn")
         self.keypad_toggle_btn.setCheckable(True)
         self.keypad_toggle_btn.setChecked(True)
-        self.keypad_toggle_btn.setMinimumHeight(44)
         self.keypad_toggle_btn.clicked.connect(self._toggle_keypad)
-        input_row.addWidget(self.keypad_toggle_btn)
+        editor_header.addWidget(self.keypad_toggle_btn)
+        root.addLayout(editor_header)
 
-        root.addLayout(input_row)
+        # Main 2D visual math canvas + primary Solve/Clear buttons
+        hero_row = QHBoxLayout()
+        hero_row.setSpacing(8)
 
-        # --- Natural Textbook Live Preview + Quick Example Chips ---
-        preview_card = QFrame()
-        preview_card.setObjectName("DisplayBox")
-        pv_lay = QVBoxLayout(preview_card)
-        pv_lay.setContentsMargins(14, 8, 14, 8)
-        pv_lay.setSpacing(4)
+        self.editor = VisualMathEditor()
+        self.editor.changed.connect(self._on_visual_changed)
+        self.editor.submitted.connect(self.solve_current)
+        hero_row.addWidget(self.editor, stretch=1)
 
-        pv_head = QHBoxLayout()
-        pv_lbl = QLabel(tr("natural_preview"))
-        pv_lbl.setObjectName("Muted")
-        pv_head.addWidget(pv_lbl)
-        pv_head.addStretch()
-        self.vars_lbl = QLabel("Ans = 0  |  M = 0")
-        self.vars_lbl.setObjectName("Muted")
-        pv_head.addWidget(self.vars_lbl)
-        pv_lay.addLayout(pv_head)
+        btn_col = QVBoxLayout()
+        btn_col.setSpacing(6)
+        self.solve_btn = QPushButton(f"⚡ {tr('solve_btn')}")
+        self.solve_btn.setObjectName("PrimaryBtn")
+        self.solve_btn.setMinimumHeight(48)
+        self.solve_btn.setMinimumWidth(128)
+        self.solve_btn.clicked.connect(self.solve_current)
+        btn_col.addWidget(self.solve_btn)
 
-        self.preview_math = MathLabel("", "f(x)", fontsize=15)
-        self.preview_math.setMinimumHeight(34)
-        pv_lay.addWidget(self.preview_math)
-        root.addWidget(preview_card)
+        self.clear_btn = QPushButton(tr("clear_btn"))
+        self.clear_btn.setMinimumHeight(38)
+        self.clear_btn.clicked.connect(self.clear_all)
+        btn_col.addWidget(self.clear_btn)
+        hero_row.addLayout(btn_col)
+        root.addLayout(hero_row)
 
-        # Quick chips row
+        # --- Photomath-style One-Click 2D Visual Template Ribbon ---
+        tpl_row = QHBoxLayout()
+        tpl_row.setSpacing(5)
+        for label, kind, tip in VISUAL_TEMPLATES:
+            b = QPushButton(label)
+            b.setObjectName("KeyFn")
+            b.setToolTip(tip)
+            b.setMinimumHeight(30)
+            b.clicked.connect(lambda _c=False, k=kind: self.editor.insert_template(k))
+            tpl_row.addWidget(b)
+        root.addLayout(tpl_row)
+
+        # --- Synced LaTeX & Wolfram Text Bar (paste LaTeX or type natural queries like '120 km/h to m/s') ---
+        self.latex_bar = QWidget()
+        lb_lay = QHBoxLayout(self.latex_bar)
+        lb_lay.setContentsMargins(0, 0, 0, 0)
+        lb_lay.setSpacing(6)
+        lb_lbl = QLabel("LaTeX / Wolfram:")
+        lb_lbl.setObjectName("Muted")
+        lb_lay.addWidget(lb_lbl)
+
+        self.input_edit = QLineEdit()
+        self.input_edit.setPlaceholderText(
+            r"LaTeX yapıştır (\frac{x^2-1}{x-1}) veya Wolfram sorgusu yaz (120 km/h to m/s, molar mass H2SO4, ode y''+4y=0)"
+        )
+        self.input_edit.returnPressed.connect(self._apply_latex_bar_and_solve)
+        lb_lay.addWidget(self.input_edit, stretch=1)
+
+        to_vis_btn = QPushButton("↩ Görsele Aktar")
+        to_vis_btn.setObjectName("SmallBtn")
+        to_vis_btn.setToolTip("LaTeX ifadesini yukarıdaki düzenlenebilir 2D kutucuklara çevir")
+        to_vis_btn.clicked.connect(self._import_latex_to_visual)
+        lb_lay.addWidget(to_vis_btn)
+        root.addWidget(self.latex_bar)
+
+        # --- Dynamic Photomath Action Pills ("Ne Yapalım?") + Visual Quick Examples ---
+        self.action_pills_bar = QWidget()
+        self.action_pills_lay = QHBoxLayout(self.action_pills_bar)
+        self.action_pills_lay.setContentsMargins(0, 0, 0, 0)
+        self.action_pills_lay.setSpacing(6)
+        self.action_pills_bar.setVisible(False)
+        root.addWidget(self.action_pills_bar)
+
         chips_row = QHBoxLayout()
-        chips_row.setSpacing(6)
+        chips_row.setSpacing(5)
         chips_lbl = QLabel(f"{tr('quick_examples')}:")
         chips_lbl.setObjectName("Muted")
         chips_row.addWidget(chips_lbl)
-        for label, example in QUICK_EXAMPLES:
+        for label, mode, payload in VISUAL_EXAMPLES:
             chip = QPushButton(label)
             chip.setObjectName("ChipBtn")
-            chip.setToolTip(example)
-            chip.clicked.connect(lambda _c=False, ex=example: self.run_query(ex))
+            chip.setToolTip(payload)
+            chip.clicked.connect(lambda _c=False, m=mode, p=payload: self._load_example(m, p))
             chips_row.addWidget(chip)
         chips_row.addStretch()
         root.addLayout(chips_row)
 
-        # --- Main Split Area: Left/Top Results + Steps + Plot, Right/Bottom Casio Keypad ---
+        # --- Main Split Area: Left Results/Steps/Graph, Right Casio fx-991EX ClassWiz Keypad ---
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.splitter.setHandleWidth(6)
 
-        # Scrollable Results Area
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.results_container = QWidget()
@@ -138,7 +213,10 @@ class SmartCalcView(QWidget):
         self.results_layout.setContentsMargins(0, 0, 6, 0)
         self.results_layout.setSpacing(10)
 
-        welcome = QLabel(tr("no_results"))
+        welcome = QLabel(
+            "Yukarıdaki kitap ekranına tıklayıp doğrudan yazabilir, şablonlardan (a/b, √□, ∫ₐᵇ, d/dx, lim, ∑, [2×2]) "
+            "birini seçip kutucukları doldurabilir veya Hızlı Örnekler'e tıklayarak anında adım adım çözüm görebilirsiniz."
+        )
         welcome.setObjectName("Muted")
         welcome.setWordWrap(True)
         welcome.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -148,11 +226,11 @@ class SmartCalcView(QWidget):
         self.scroll.setWidget(self.results_container)
         self.splitter.addWidget(self.scroll)
 
-        # Right Pane: Casio fx-991EX ClassWiz Keypad Card
+        # Right Pane: Casio fx-991EX ClassWiz Keypad with D-Pad
         self.keypad_card = QFrame()
         self.keypad_card.setObjectName("Card")
-        self.keypad_card.setMinimumWidth(340)
-        self.keypad_card.setMaximumWidth(450)
+        self.keypad_card.setMinimumWidth(345)
+        self.keypad_card.setMaximumWidth(440)
         kp_lay = QVBoxLayout(self.keypad_card)
         kp_lay.setContentsMargins(12, 10, 12, 12)
         kp_lay.setSpacing(6)
@@ -168,7 +246,9 @@ class SmartCalcView(QWidget):
         kp_lay.addLayout(kp_header)
 
         self.keypad = ClassWizKeypad()
-        self.keypad.insert_text.connect(self._insert_token)
+        self.keypad.insert_char.connect(self.editor.insert_char)
+        self.keypad.template_triggered.connect(self.editor.insert_template)
+        self.keypad.nav_triggered.connect(self.editor.navigate)
         self.keypad.action_triggered.connect(self._on_keypad_action)
         kp_lay.addWidget(self.keypad)
         kp_lay.addStretch()
@@ -181,58 +261,174 @@ class SmartCalcView(QWidget):
     def _toggle_keypad(self, checked: bool) -> None:
         self.keypad_card.setVisible(checked)
 
-    def _insert_token(self, token: str) -> None:
-        pos = self.input_edit.cursorPosition()
-        cur = self.input_edit.text()
-        new_text = cur[:pos] + token + cur[pos:]
-        self.input_edit.setText(new_text)
-        # Put cursor neatly inside () if token ends with ()
-        if token == "()/()":
-            self.input_edit.setCursorPosition(pos + 1)
+    def _toggle_latex_bar(self, checked: bool) -> None:
+        self.latex_bar.setVisible(checked)
+
+    def _on_visual_changed(self) -> None:
+        if not self._syncing_latex:
+            self._syncing_latex = True
+            self.input_edit.setText(self.editor.to_latex())
+            self._syncing_latex = False
+        self._refresh_photomath_actions()
+        if self.auto_solve_chk.isChecked():
+            self._auto_timer.start()
+
+    def _auto_solve_if_ready(self) -> None:
+        if self.editor.doc.is_empty():
+            return
+        if self.editor.doc.has_incomplete_boxes():
+            return
+        query = self.editor.to_query().strip()
+        if not query:
+            return
+        # Silent auto-solve: ignore partial syntax errors while still typing
+        resp = self.solver.solve_query(query)
+        if not resp.error:
+            self._last_response = resp
+            self._render_response(resp)
+            self._update_var_status()
+
+    def _refresh_photomath_actions(self) -> None:
+        """Show contextual Photomath-style one-click action pills for the current visual expression."""
+        while self.action_pills_lay.count():
+            it = self.action_pills_lay.takeAt(0)
+            w = it.widget()
+            if w is not None:
+                w.deleteLater()
+
+        if self.editor.doc.is_empty() or self.editor.doc.has_incomplete_boxes():
+            self.action_pills_bar.setVisible(False)
+            return
+
+        expr = self.editor.to_query().strip()
+        pills: list[tuple[str, str]] = []
+
+        if len(self.editor.doc.root.items) == 1 and isinstance(self.editor.doc.root.items[0], MatrixNode):
+            mat_expr = self.editor.doc.root.items[0].to_expr()
+            pills = [
+                ("Determinant", f"det {mat_expr}"),
+                ("Ters (A⁻¹)", f"inv {mat_expr}"),
+                ("RREF", f"rref {mat_expr}"),
+                ("Özdeğerler", f"eigen {mat_expr}"),
+                ("Transpoz", f"transpose {mat_expr}"),
+            ]
+        elif (
+            "x" in expr
+            and "=" not in expr
+            and not any(expr.startswith(p) for p in ("diff", "d/d", "integrate", "limit", "sum", "prod"))
+        ):
+            pills = [
+                ("Çöz (= 0)", f"{expr} = 0"),
+                ("Çarpanlara Ayır", f"factor {expr}"),
+                ("Aç (Expand)", f"expand {expr}"),
+                ("Türev Al (d/dx)", f"diff {expr}"),
+                ("İntegral Al (∫)", f"integrate {expr}"),
+                ("Sadeleştir", f"simplify {expr}"),
+                ("Grafik Çiz", f"plot {expr}"),
+            ]
+        elif expr.isdigit() and len(expr) <= 12:
+            pills = [
+                ("Asal Çarpanlar (FACT)", f"prime factors {expr}"),
+                ("Asal mı?", f"isprime {expr}"),
+            ]
+
+        if not pills:
+            self.action_pills_bar.setVisible(False)
+            return
+
+        lbl = QLabel("✦ Ne yapalım?:")
+        lbl.setStyleSheet("color: #10B981; font-weight: 700; font-size: 12px;")
+        self.action_pills_lay.addWidget(lbl)
+        for text, cmd in pills:
+            btn = QPushButton(text)
+            btn.setObjectName("SmallBtn")
+            btn.clicked.connect(lambda _c=False, q=cmd: self._execute_solver_query(q, record_history=True))
+            self.action_pills_lay.addWidget(btn)
+        self.action_pills_lay.addStretch()
+        self.action_pills_bar.setVisible(True)
+
+    def _load_example(self, mode: str, payload: str) -> None:
+        if mode == "latex":
+            self.editor.set_from_latex(payload)
+            self.solve_current()
         else:
-            self.input_edit.setCursorPosition(pos + len(token))
-        self.input_edit.setFocus()
+            self.run_query(payload)
+
+    def _import_latex_to_visual(self) -> None:
+        txt = self.input_edit.text().strip()
+        if txt:
+            self.editor.set_from_latex(txt)
+            self.editor.setFocus()
+
+    def _apply_latex_bar_and_solve(self) -> None:
+        txt = self.input_edit.text().strip()
+        if not txt:
+            return
+        # Natural-language / command queries go straight to Wolfram SmartSolver; math/LaTeX loads visually too
+        lower = txt.lower()
+        is_text_cmd = any(
+            lower.startswith(k)
+            for k in (
+                "molar",
+                "mol ",
+                "chem",
+                "kimya",
+                "ode",
+                "dsolve",
+                "laplace",
+                "ilaplace",
+                "plot",
+                "grafik",
+                "prime",
+                "isprime",
+                "factor ",
+                "expand ",
+                "simplify ",
+                "det ",
+                "inv ",
+                "rref ",
+                "eigen",
+                "solve ",
+                "türev",
+                "diff ",
+                "integrate ",
+                "limit ",
+                "taylor ",
+                "sum ",
+            )
+        ) or (" to " in lower or " in " in lower)
+
+        if is_text_cmd:
+            self._execute_solver_query(txt, record_history=True)
+        else:
+            self.editor.set_from_latex(txt)
+            self.solve_current()
 
     def _on_keypad_action(self, action: str) -> None:
         if action == "del":
-            self.input_edit.backspace()
+            self.editor.navigate("backspace")
+        elif action == "tab":
+            self.editor.navigate("tab")
         elif action == "ac":
             self.clear_all()
         elif action == "eval":
             self.solve_current()
         elif action == "sd":
             self.calc.show_decimal_primary = not self.calc.show_decimal_primary
-            if self.input_edit.text().strip():
-                self.solve_current()
+            self.solve_current()
         elif action == "eng":
             self.calc.number_format = "ENG" if self.calc.number_format != "ENG" else "NORM"
-            if self.input_edit.text().strip():
-                self.solve_current()
+            self.solve_current()
         elif action == "fact":
-            txt = self.input_edit.text().strip()
-            if txt:
-                self.run_query(f"prime factors {txt}")
-
-    def _update_live_preview(self, text: str) -> None:
-        s = text.strip()
-        if not s:
-            self.preview_math.set_math("", "Natural Textbook Preview")
-            return
-        try:
-            if "=" in s and not any(op in s for op in ("<=", ">=", ":=")):
-                l_s, r_s = s.split("=", 1)
-                if l_s.strip() and r_s.strip():
-                    l_e = parse_math(l_s, angle_mode=self.calc.angle_mode)
-                    r_e = parse_math(r_s, angle_mode=self.calc.angle_mode)
-                    self.preview_math.set_math(f"{safe_to_latex(l_e)} = {safe_to_latex(r_e)}", s)
-                    return
-            expr = parse_math(s, angle_mode=self.calc.angle_mode, variables=self.calc.variables)
-            self.preview_math.set_math(safe_to_latex(expr), s)
-        except Exception:
-            self.preview_math.set_math("", s)
+            q = self.editor.to_query().strip() or self.input_edit.text().strip()
+            if q:
+                self._execute_solver_query(f"prime factors {q}", record_history=True)
 
     def clear_all(self) -> None:
+        self._auto_timer.stop()
+        self.editor.clear()
         self.input_edit.clear()
+        self.action_pills_bar.setVisible(False)
         self._clear_results()
         welcome = QLabel(tr("no_results"))
         welcome.setObjectName("Muted")
@@ -245,22 +441,36 @@ class SmartCalcView(QWidget):
             item = self.results_layout.takeAt(0)
             w = item.widget()
             if w is not None:
+                w.hide()
+                w.setParent(None)
                 w.deleteLater()
 
+    def _insert_token(self, token: str) -> None:
+        """Called when sending a constant value from ToolsView into the calculator."""
+        self.editor.insert_template(f"text:{token}")
+
     def run_query(self, query: str) -> None:
+        """Run a text or LaTeX query (from History, tests, or Quick Examples)."""
         self.input_edit.setText(query)
-        self.solve_current()
+        self._apply_latex_bar_and_solve()
 
     def solve_current(self) -> None:
-        query = self.input_edit.text().strip()
+        self._auto_timer.stop()
+        if not self.editor.doc.is_empty():
+            query = self.editor.to_query().strip()
+        else:
+            query = self.input_edit.text().strip()
         if not query:
             return
+        self._execute_solver_query(query, record_history=True)
+
+    def _execute_solver_query(self, query: str, record_history: bool = True) -> None:
         resp = self.solver.solve_query(query)
         self._last_response = resp
         self._render_response(resp)
         self._update_var_status()
 
-        if not resp.error:
+        if record_history and not resp.error:
             self.history.add(
                 mode=resp.category.upper(),
                 query=resp.query,
@@ -272,8 +482,8 @@ class SmartCalcView(QWidget):
     def _update_var_status(self) -> None:
         ans_s = str(self.calc.variables.get("Ans", 0))
         m_s = str(self.calc.variables.get("M", 0))
-        if len(ans_s) > 22:
-            ans_s = ans_s[:22] + "…"
+        if len(ans_s) > 18:
+            ans_s = ans_s[:18] + "…"
         self.vars_lbl.setText(f"Ans = {ans_s}  |  M = {m_s}  |  {self.calc.angle_mode} · {self.calc.number_format}")
 
     def _render_response(self, resp: SmartResponse) -> None:
@@ -293,19 +503,16 @@ class SmartCalcView(QWidget):
             self.results_layout.insertWidget(idx, err_card)
             return
 
-        # Render WolframAlpha-style Result Pods
         for pod in resp.pods:
             card = ResultPodCard(pod)
             self.results_layout.insertWidget(idx, card)
             idx += 1
 
-        # Render Photomath-style Step-by-Step Accordion
         if resp.steps:
             step_w = StepByStepWidget(resp.steps, expanded=True)
             self.results_layout.insertWidget(idx, step_w)
             idx += 1
 
-        # Render Interactive Plot Pod if applicable
         if resp.plot_spec is not None and resp.plot_spec.expressions:
             plot_card = QFrame()
             plot_card.setObjectName("Card")
@@ -314,13 +521,13 @@ class SmartCalcView(QWidget):
             hdr = QLabel(f"📈 {tr('graph_preview')}")
             hdr.setObjectName("SectionTitle")
             pl.addWidget(hdr)
-            canvas = MathPlotCanvas(show_toolbar=True, height=300)
+            canvas = MathPlotCanvas(show_toolbar=True, height=290)
             canvas.plot_spec(resp.plot_spec)
             pl.addWidget(canvas)
             self.results_layout.insertWidget(idx, plot_card)
             idx += 1
 
     def refresh_theme(self) -> None:
+        self.editor.update()
         if self._last_response is not None:
             self._render_response(self._last_response)
-        self._update_live_preview(self.input_edit.text())

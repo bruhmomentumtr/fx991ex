@@ -1,4 +1,4 @@
-"""Interactive Casio fx-991EX ClassWiz Scientific Keypad with SHIFT / ALPHA layers."""
+"""Interactive Casio fx-991EX ClassWiz Keypad with 4-Way D-Pad & 2D Visual Templates."""
 
 from __future__ import annotations
 
@@ -11,78 +11,79 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPushButton, QVBoxLayout
 @dataclass(frozen=True)
 class KeyDef:
     label: str
-    insert: str
+    payload: str  # char to insert, or "tpl:<kind>" for 2D template, or "act:<name>"
     shift_label: str = ""
-    shift_insert: str = ""
+    shift_payload: str = ""
     alpha_label: str = ""
-    alpha_insert: str = ""
+    alpha_payload: str = ""
     style_id: str = "KeyFn"
-    action: str = "insert"  # insert | del | ac | eval | sd | dms | eng | fact
 
 
 SCI_ROWS: list[list[KeyDef]] = [
     [
-        KeyDef("a/b", "()/()", "d/c", "()/()", "", "", "KeyFn"),
-        KeyDef("√□", "sqrt(", "³√□", "cbrt(", "", "", "KeyFn"),
-        KeyDef("x²", "^2", "x³", "^3", "", "", "KeyFn"),
-        KeyDef("x^□", "^", "ⁿ√", "nroot(", "", "", "KeyFn"),
-        KeyDef("log", "log(", "10^x", "10^(", "", "", "KeyFn"),
-        KeyDef("ln", "ln(", "e^x", "exp(", "e", "e", "KeyFn"),
+        KeyDef("a/b", "tpl:frac", "□/□", "tpl:frac_empty", "", "", "KeyFn"),
+        KeyDef("√□", "tpl:sqrt", "³√□", "tpl:cbrt", "", "", "KeyFn"),
+        KeyDef("x²", "tpl:sq", "x³", "tpl:cube", "", "", "KeyFn"),
+        KeyDef("x^□", "tpl:pow", "ⁿ√□", "tpl:nroot", "", "", "KeyFn"),
+        KeyDef("log□", "tpl:log_base", "10^□", "tpl:pow10", "", "", "KeyFn"),
+        KeyDef("ln", "tpl:fn:ln", "e^□", "tpl:exp_e", "e", "e", "KeyFn"),
     ],
     [
-        KeyDef("(-)", "-", "Abs", "abs(", "A", "A", "KeyFn"),
+        KeyDef("(-)", "−", "|□|", "tpl:abs", "A", "A", "KeyFn"),
         KeyDef("° ′ ″", "°", "∠", "∠", "B", "B", "KeyFn"),
-        KeyDef("x⁻¹", "^(-1)", "x!", "!", "C", "C", "KeyFn"),
-        KeyDef("sin", "sin(", "sin⁻¹", "asin(", "D", "D", "KeyFn"),
-        KeyDef("cos", "cos(", "cos⁻¹", "acos(", "E", "E", "KeyFn"),
-        KeyDef("tan", "tan(", "tan⁻¹", "atan(", "F", "F", "KeyFn"),
+        KeyDef("x⁻¹", "tpl:inv", "x!", "!", "C", "C", "KeyFn"),
+        KeyDef("sin", "tpl:fn:sin", "sin⁻¹", "tpl:fn:asin", "D", "D", "KeyFn"),
+        KeyDef("cos", "tpl:fn:cos", "cos⁻¹", "tpl:fn:acos", "E", "E", "KeyFn"),
+        KeyDef("tan", "tpl:fn:tan", "tan⁻¹", "tpl:fn:atan", "F", "F", "KeyFn"),
     ],
     [
-        KeyDef("(", "(", "%", "%", "x", "x", "KeyFn"),
-        KeyDef(")", ")", ",", ",", "y", "y", "KeyFn"),
-        KeyDef("d/dx", "diff ", "∫", "integrate ", "t", "t", "KeyFn"),
-        KeyDef("∑", "sum ", "lim", "limit ", "k", "k", "KeyFn"),
-        KeyDef("nCr", "nCr(", "nPr", "nPr(", "i", "i", "KeyFn"),
-        KeyDef("SOLVE", "solve ", "factor", "factor ", "M", "M", "KeyFn"),
+        KeyDef("(□)", "tpl:parens", "%", "%", "x", "x", "KeyFn"),
+        KeyDef("d/dx", "tpl:deriv", "lim", "tpl:limit", "y", "y", "KeyFn"),
+        KeyDef("∫ₐᵇ", "tpl:int_def", "∫ dx", "tpl:int_indef", "t", "t", "KeyFn"),
+        KeyDef("∑", "tpl:sum", "∏", "tpl:prod", "k", "k", "KeyFn"),
+        KeyDef("[2×2]", "tpl:mat2", "[3×3]", "tpl:mat3", "i", "i", "KeyFn"),
+        KeyDef("log", "tpl:fn:log", "π", "π", "=", "=", "KeyFn"),
     ],
 ]
 
 NUM_ROWS: list[list[KeyDef]] = [
     [
-        KeyDef("7", "7", "Pol(", "Pol(", "", "", "KeyNum"),
-        KeyDef("8", "8", "Rec(", "Rec(", "", "", "KeyNum"),
-        KeyDef("9", "9", "∞", "oo", "", "", "KeyNum"),
-        KeyDef("DEL", "", "INS", "", "", "", "KeyDanger", action="del"),
-        KeyDef("AC", "", "CLR", "", "", "", "KeyDanger", action="ac"),
+        KeyDef("7", "7", "≤", "≤", "", "", "KeyNum"),
+        KeyDef("8", "8", "≥", "≥", "", "", "KeyNum"),
+        KeyDef("9", "9", "∞", "∞", "", "", "KeyNum"),
+        KeyDef("DEL", "act:del", "TAB", "act:tab", "", "", "KeyDanger"),
+        KeyDef("AC", "act:ac", "CLR", "act:ac", "", "", "KeyDanger"),
     ],
     [
-        KeyDef("4", "4", "gcd(", "gcd(", "", "", "KeyNum"),
-        KeyDef("5", "5", "lcm(", "lcm(", "", "", "KeyNum"),
-        KeyDef("6", "6", "mod(", "mod(", "", "", "KeyNum"),
-        KeyDef("×", "*", "nCr", "nCr(", "", "", "KeyOp"),
-        KeyDef("÷", "/", "nPr", "nPr(", "", "", "KeyOp"),
+        KeyDef("4", "4", "<", "<", "", "", "KeyNum"),
+        KeyDef("5", "5", ">", ">", "", "", "KeyNum"),
+        KeyDef("6", "6", ",", ",", "", "", "KeyNum"),
+        KeyDef("×", "×", "nCr", "tpl:text:nCr(", "", "", "KeyOp"),
+        KeyDef("÷", "tpl:frac", "nPr", "tpl:text:nPr(", "", "", "KeyOp"),
     ],
     [
-        KeyDef("1", "1", "Pol", "Pol(", "", "", "KeyNum"),
-        KeyDef("2", "2", "conj", "conj(", "", "", "KeyNum"),
-        KeyDef("3", "3", "arg", "arg(", "", "", "KeyNum"),
-        KeyDef("+", "+", "plot ", "plot ", "", "", "KeyOp"),
-        KeyDef("−", "-", "ode ", "ode ", "", "", "KeyOp"),
+        KeyDef("1", "1", "x", "x", "", "", "KeyNum"),
+        KeyDef("2", "2", "y", "y", "", "", "KeyNum"),
+        KeyDef("3", "3", "i", "i", "", "", "KeyNum"),
+        KeyDef("+", "+", "e", "e", "", "", "KeyOp"),
+        KeyDef("−", "−", "θ", "θ", "", "", "KeyOp"),
     ],
     [
-        KeyDef("0", "0", "Ran#", "Ran#", "", "", "KeyNum"),
-        KeyDef(".", ".", "RanInt", "RanInt(", "", "", "KeyNum"),
-        KeyDef("×10ˣ", "*10^", "π", "pi", "e", "e", "KeyNum"),
-        KeyDef("Ans", "Ans", "PreAns", "PreAns", "=", "=", "KeyFn"),
-        KeyDef("=", "", "≈", "", "", "", "KeyEq", action="eval"),
+        KeyDef("0", "0", "π", "π", "", "", "KeyNum"),
+        KeyDef(".", ".", "°", "°", "", "", "KeyNum"),
+        KeyDef("×10ˣ", "tpl:pow10", "π", "π", "e", "e", "KeyNum"),
+        KeyDef("Ans", "tpl:text:Ans", "PreAns", "tpl:text:PreAns", "=", "=", "KeyFn"),
+        KeyDef("=", "act:eval", "≈", "act:eval", "=", "=", "KeyEq"),
     ],
 ]
 
 
 class ClassWizKeypad(QWidget):
-    """Authentic Casio fx-991EX interactive keypad emitting insert/action signals."""
+    """Authentic Casio fx-991EX interactive keypad with 4-way D-pad & 2D template emitters."""
 
-    insert_text = Signal(str)
+    insert_char = Signal(str)
+    template_triggered = Signal(str)
+    nav_triggered = Signal(str)
     action_triggered = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -95,39 +96,63 @@ class ClassWizKeypad(QWidget):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(6)
 
-        # Modifier & quick-format row (SHIFT, ALPHA, S<=>D, ENG, FACT, x, π, i)
-        mod_row = QHBoxLayout()
-        mod_row.setSpacing(6)
+        # --- Top Cluster: SHIFT/ALPHA/S<=>D/FACT on Left + Authentic Casio 4-Way D-Pad on Right ---
+        top_cluster = QHBoxLayout()
+        top_cluster.setSpacing(6)
+
+        left_mods = QGridLayout()
+        left_mods.setSpacing(5)
 
         self.shift_btn = QPushButton("SHIFT")
         self.shift_btn.setObjectName("KeyShift")
         self.shift_btn.setCheckable(True)
         self.shift_btn.clicked.connect(self._toggle_shift)
-        mod_row.addWidget(self.shift_btn)
+        left_mods.addWidget(self.shift_btn, 0, 0)
 
         self.alpha_btn = QPushButton("ALPHA")
         self.alpha_btn.setObjectName("KeyAlpha")
         self.alpha_btn.setCheckable(True)
         self.alpha_btn.clicked.connect(self._toggle_alpha)
-        mod_row.addWidget(self.alpha_btn)
+        left_mods.addWidget(self.alpha_btn, 0, 1)
 
-        for label, act, tip in [
-            ("S⇔D", "sd", "Toggle Exact / Decimal"),
-            ("ENG", "eng", "Engineering notation"),
-            ("FACT", "fact", "Prime factorization"),
-            ("x / =", "ins:x", "Insert x (use = in equations)"),
+        for (r, c), label, act, tip in [
+            ((0, 2), "x", "ch:x", "Değişken x ekle"),
+            ((1, 0), "S⇔D", "act:sd", "Kesin / Ondalık geçişi"),
+            ((1, 1), "FACT", "act:fact", "Asal çarpanlara ayır"),
+            ((1, 2), "=", "ch:=", "Denklem için '=' ekle"),
         ]:
             btn = QPushButton(label)
             btn.setObjectName("KeyFn")
             btn.setToolTip(tip)
-            if act.startswith("ins:"):
-                token = act.split(":", 1)[1]
-                btn.clicked.connect(lambda _c=False, t=token: self.insert_text.emit(t))
+            if act.startswith("ch:"):
+                ch = act.split(":", 1)[1]
+                btn.clicked.connect(lambda _c=False, v=ch: self.insert_char.emit(v))
             else:
-                btn.clicked.connect(lambda _c=False, a=act: self.action_triggered.emit(a))
-            mod_row.addWidget(btn)
+                a = act.split(":", 1)[1]
+                btn.clicked.connect(lambda _c=False, v=a: self.action_triggered.emit(v))
+            left_mods.addWidget(btn, r, c)
 
-        root.addLayout(mod_row)
+        top_cluster.addLayout(left_mods, stretch=3)
+
+        # Authentic Casio 4-Way D-Pad (▲ ▼ ◄ ► + TAB)
+        dpad = QGridLayout()
+        dpad.setSpacing(3)
+        for (r, c), sym, nav, tip in [
+            ((0, 1), "▲", "up", "Yukarı kutuya git (Pay / Üst sınır)"),
+            ((1, 0), "◄", "left", "Sola git"),
+            ((1, 1), "⇥", "tab", "Sonraki boş kutuya atla (Tab)"),
+            ((1, 2), "►", "right", "Sağa git"),
+            ((2, 1), "▼", "down", "Aşağı kutuya git (Payda / Alt sınır)"),
+        ]:
+            b = QPushButton(sym)
+            b.setObjectName("KeyOp" if nav != "tab" else "KeyFn")
+            b.setFixedSize(36, 26)
+            b.setToolTip(tip)
+            b.clicked.connect(lambda _c=False, n=nav: self.nav_triggered.emit(n))
+            dpad.addWidget(b, r, c)
+
+        top_cluster.addLayout(dpad, stretch=2)
+        root.addLayout(top_cluster)
 
         # Scientific function grid
         sci_grid = QGridLayout()
@@ -140,7 +165,7 @@ class ClassWizKeypad(QWidget):
 
         # Numeric + main operator grid
         num_grid = QGridLayout()
-        num_grid.setSpacing(6)
+        num_grid.setSpacing(5)
         for r, row_defs in enumerate(NUM_ROWS):
             for c, kd in enumerate(row_defs):
                 btn = self._make_key_button(kd)
@@ -191,21 +216,25 @@ class ClassWizKeypad(QWidget):
             else:
                 btn.setText(kd.label)
 
+    def _dispatch_payload(self, payload: str) -> None:
+        if payload.startswith("tpl:"):
+            self.template_triggered.emit(payload[4:])
+        elif payload.startswith("act:"):
+            self.action_triggered.emit(payload[4:])
+        else:
+            self.insert_char.emit(payload)
+
     def _on_key_clicked(self, kd: KeyDef) -> None:
-        if self._shift and kd.shift_insert:
-            self.insert_text.emit(kd.shift_insert)
+        if self._shift and kd.shift_payload:
+            self._dispatch_payload(kd.shift_payload)
             self._shift = False
             self.shift_btn.setChecked(False)
             self._refresh_labels()
             return
-        if self._alpha and kd.alpha_insert:
-            self.insert_text.emit(kd.alpha_insert)
+        if self._alpha and kd.alpha_payload:
+            self._dispatch_payload(kd.alpha_payload)
             self._alpha = False
             self.alpha_btn.setChecked(False)
             self._refresh_labels()
             return
-
-        if kd.action == "insert":
-            self.insert_text.emit(kd.insert)
-        else:
-            self.action_triggered.emit(kd.action)
+        self._dispatch_payload(kd.payload)

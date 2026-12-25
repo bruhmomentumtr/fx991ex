@@ -245,10 +245,10 @@ def build_stylesheet(p: ThemePalette) -> str:
         color: {p.text};
         border: 1px solid {p.border};
         border-radius: 8px;
-        padding: 4px 4px;
-        font-size: 15px;
+        padding: 3px 4px;
+        font-size: 14px;
         font-weight: 700;
-        min-height: 36px;
+        min-height: 30px;
     }}
     QPushButton#KeyNum:hover {{
         border-color: {p.accent};
@@ -258,10 +258,10 @@ def build_stylesheet(p: ThemePalette) -> str:
         color: {p.text};
         border: 1px solid {p.border};
         border-radius: 7px;
-        padding: 4px 2px;
+        padding: 3px 2px;
         font-size: 12px;
         font-weight: 600;
-        min-height: 32px;
+        min-height: 28px;
     }}
     QPushButton#KeyFn:hover {{
         border-color: {p.accent};
@@ -271,30 +271,30 @@ def build_stylesheet(p: ThemePalette) -> str:
         color: {p.accent};
         border: 1px solid {p.border};
         border-radius: 8px;
-        padding: 4px 4px;
-        font-size: 15px;
+        padding: 3px 4px;
+        font-size: 14px;
         font-weight: 700;
-        min-height: 36px;
+        min-height: 30px;
     }}
     QPushButton#KeyDanger {{
         background-color: {p.danger};
         color: #FFFFFF;
         border: none;
         border-radius: 8px;
-        padding: 4px 4px;
-        font-size: 13px;
+        padding: 3px 4px;
+        font-size: 12px;
         font-weight: 700;
-        min-height: 36px;
+        min-height: 30px;
     }}
     QPushButton#KeyShift {{
         background-color: {p.surface_alt};
         color: {p.amber};
         border: 1.5px solid {p.amber};
         border-radius: 8px;
-        padding: 4px 4px;
+        padding: 3px 4px;
         font-size: 11px;
         font-weight: 800;
-        min-height: 32px;
+        min-height: 28px;
     }}
     QPushButton#KeyShift[checked="true"] {{
         background-color: {p.amber};
@@ -305,10 +305,10 @@ def build_stylesheet(p: ThemePalette) -> str:
         color: {p.rose};
         border: 1.5px solid {p.rose};
         border-radius: 8px;
-        padding: 4px 4px;
+        padding: 3px 4px;
         font-size: 11px;
         font-weight: 800;
-        min-height: 32px;
+        min-height: 28px;
     }}
     QPushButton#KeyAlpha[checked="true"] {{
         background-color: {p.rose};
@@ -319,9 +319,9 @@ def build_stylesheet(p: ThemePalette) -> str:
         color: #FFFFFF;
         border: none;
         border-radius: 8px;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 800;
-        min-height: 36px;
+        min-height: 30px;
     }}
     QPushButton#KeyEq:hover {{
         background-color: {p.accent_hover};

@@ -8,20 +8,13 @@
 
 ## Özellikler
 
-- **Akıllı Hesapla (ClassWiz + Photomath + WolframAlpha Modu)**
-  - Etkileşimli **Casio fx-991EX ClassWiz tuş takımı** (`SHIFT`, `ALPHA`, `S⇔D`, `ENG`, `FACT`, `° ′ ″`, `Ans`, `PreAns`, `A–F`, `M`, `DEG/RAD/GRAD`, `NORM/FIX/SCI/ENG`)
-  - **Doğal Görünüm (Natural Textbook Display)** — çevrimdışı, sıfır TeX kurulumu gerektiren yüksek çözünürlüklü LaTeX matematik işleme
-  - **WolframAlpha tarzı evrensel sorgu çubuğu**: tek satıra istediğinizi yazın:
-    - `x^2 - 5x + 6 = 0` (Denklem çözümü + kök grafiği)
-    - `türev x^3 * sin(x)` veya `diff x^3 * sin(x)`
-    - `integrate sin(x) from 0 to pi` (Belirli integral + taralı alan grafiği)
-    - `limit (sin(x))/x as x->0` (L'Hôpital tespiti ile adım adım)
-    - `ode y'' + 4*y = 0` (Adi diferansiyel denklem)
-    - `120 km/h to m/s`, `100 F to C` (Doğal dil birim dönüşümü)
-    - `mol kütlesi H2SO4` veya `molar mass CuSO4·5H2O` (Kimya mol kütlesi)
-    - `det [[1,2],[3,4]]`, `eigen [[2,1],[1,2]]` (Hızlı matris işlemleri)
-    - `prime factors 2520` (Asal çarpanlara ayırma)
-  - **Photomath tarzı Adım Adım Çözüm**: her adım numaralı kartlar ve LaTeX formülleriyle açıklanır
+- **Akıllı Hesapla (Gerçek 2D Kitap Editörü + Photomath + WolframAlpha Modu)**
+  - **2D Doğal Kitap Ekranı (Casio Natural-V.P.A.M. / Photomath Kutucuk Mantığı)**: Kesir (`a/b`), karekök (`√□`), n. kök (`ⁿ√□`), üs (`x^□`), tabanlı logaritma (`log□(□)`), mutlak değer (`|□|`), türev (`d/dx`), belirli/belirsiz integral (`∫ₐᵇ`, `∫ dx`), limit (`lim`), toplam/çarpım (`∑`, `∏`) ve matris (`[2×2]`, `[3×3]`) şablonlarına **tıklayın, boş kutucukların içine doğrudan yazın**!
+  - **Canlı Çöz (Photomath Modu)** & **"Ne Yapalım?" Tek Tık Aksiyonları**: Kutucukları doldurduğunuz anda otomatik çözer; `x` içeren ifadelerde tek tıkla **Çöz (= 0)**, **Çarpanlara Ayır**, **Türev Al**, **İntegral Al**, **Grafik Çiz**, **Sadeleştir** butonları sunar
+  - **Çift Yönlü LaTeX Çubuğu**: Görsel editörde yazdığınız formülün canlı LaTeX çıktısını görün/kopyalayın veya doğrudan LaTeX yapıştırıp düzenlenebilir 2D kutucuklara çevirin
+  - **Etkileşimli Casio fx-991EX ClassWiz Tuş Takımı + 4 Yönlü D-Pad (`▲ ▼ ◄ ► ⇥`)**: Fareyle veya ok tuşlarıyla pay/payda ve integral sınırları arasında kolayca gezinin (`SHIFT`, `ALPHA`, `S⇔D`, `FACT`, `DEG/RAD/GRAD`, `NORM/FIX/SCI/ENG`)
+  - **WolframAlpha tarzı evrensel sorgu çubuğu**: `120 km/h to m/s`, `molar mass H2SO4`, `ode y'' + 4*y = 0` gibi doğal sorguları da anında çözer
+  - **Photomath tarzı Adım Adım Çözüm**: Her adım numaralı kartlar ve LaTeX formülleriyle açıklanır
 - **Denklem, Polinom, Lineer Sistem, Eşitsizlik & ODE Stüdyosu**
   - 6. dereceye kadar polinom kökleri, diskriminant, tepe/ekstremum noktaları ve grafik
   - 6 bilinmeyene kadar lineer denklem sistemleri (adım adım Gauss-Jordan RREF satır işlemleri)
