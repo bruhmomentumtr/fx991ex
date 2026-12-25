@@ -159,7 +159,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            mmdebstrap qemu-user-binfmt gpg curl
+            mmdebstrap arch-test qemu-user-binfmt gpg curl
 
       - name: Bootstrap genuine Raspbian Bookworm ARMv6 rootfs (archive.raspbian.org)
         run: |
