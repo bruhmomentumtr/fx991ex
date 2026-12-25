@@ -79,8 +79,8 @@ fx991ex-omni
 Veya kurulum gerektirmeyen tek dosya ikili (standalone binary) kullanmak için:
 
 ```bash
-# 32-bit Raspberry Pi OS (ARMv6 — Pi Zero / 1 / 2 / 3 / 4):
-tar -xzf FX991EX-Omni-rpi-armv6.tar.gz && ./FX991EX-Omni
+# 32-bit Raspberry Pi OS (ARMv6 — Pi Zero / 1 / 2 / 3 / 4, düşük RAM dostu onedir):
+tar -xzf FX991EX-Omni-rpi-armv6.tar.gz && ./FX991EX-Omni/FX991EX-Omni
 
 # 64-bit Raspberry Pi OS (ARM64 — Pi 3 / 4 / 5 / Zero 2 W):
 tar -xzf FX991EX-Omni-rpi-arm64.tar.gz && ./FX991EX-Omni

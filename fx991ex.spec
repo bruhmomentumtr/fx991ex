@@ -88,6 +88,10 @@ a = Analysis(
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
+import os
+
+ONEDIR = os.environ.get("FX991EX_ONEDIR") == "1"
+
 if sys.platform == "darwin":
     exe = EXE(
         pyz,
@@ -115,6 +119,28 @@ if sys.platform == "darwin":
         name="FX991EX-Omni.app",
         icon=None,
         bundle_identifier="com.fx991ex.omni",
+    )
+elif ONEDIR:
+    exe = EXE(
+        pyz,
+        a.scripts,
+        [],
+        exclude_binaries=True,
+        name="FX991EX-Omni",
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=False,
+        console=False,
+    )
+    coll = COLLECT(
+        exe,
+        a.binaries,
+        a.zipfiles,
+        a.datas,
+        strip=False,
+        upx=False,
+        name="FX991EX-Omni",
     )
 else:
     exe = EXE(
