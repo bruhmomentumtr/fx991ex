@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import (
+from fx991ex.ui.qt_compat import (
+    QAction,
     QApplication,
     QComboBox,
     QFrame,
     QHBoxLayout,
+    QKeySequence,
     QLabel,
     QMainWindow,
     QPushButton,
     QStackedWidget,
+    Qt,
     QVBoxLayout,
     QWidget,
 )

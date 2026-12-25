@@ -6,7 +6,8 @@ import numpy as np
 import sympy as sp
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.figure import Figure
-from PySide6.QtWidgets import QVBoxLayout, QWidget
+
+from fx991ex.ui.qt_compat import QVBoxLayout, QWidget
 
 from ...core.smart_solver import PlotSpec
 from ..theme import get_palette

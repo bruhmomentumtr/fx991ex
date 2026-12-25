@@ -8,8 +8,10 @@ import sys
 # Ensure Matplotlib uses QtAgg backend cleanly when packaged with PyInstaller
 os.environ.setdefault("MPLBACKEND", "QtAgg")
 
-from PySide6.QtCore import Qt  # noqa: E402
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from fx991ex.ui.qt_compat import (
+    QApplication,  # noqa: E402
+    Qt,  # noqa: E402
+)
 
 from .ui.main_window import MainWindow  # noqa: E402
 

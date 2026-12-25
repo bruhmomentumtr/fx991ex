@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 
-from PySide6.QtWidgets import (
+from fx991ex.ui.qt_compat import (
     QFileDialog,
     QHBoxLayout,
     QLabel,

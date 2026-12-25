@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FX-991EX Omni Studio
+GenericName=Scientific Calculator & Symbolic Math Studio
+Comment=Casio fx-991EX ClassWiz + Photomath + WolframAlpha 2D Natural Textbook Math Suite
+Exec=fx991ex-omni
+Icon=fx991ex-omni
+Terminal=false
+Categories=Education;Science;Math;Utility;
+Keywords=calculator;casio;fx991ex;math;latex;sympy;graph;matrix;calculus;
+StartupWMClass=FX-991EX Omni Studio

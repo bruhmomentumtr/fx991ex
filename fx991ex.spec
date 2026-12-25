@@ -1,32 +1,21 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""Cross-platform PyInstaller spec for FX-991EX Omni Studio (Windows / Linux / macOS)."""
+"""Cross-platform PyInstaller spec for FX-991EX Omni Studio (Windows / Linux x64+ARM64+ARMv6 / macOS)."""
 
+import importlib.util
 import sys
 from pathlib import Path
 
 block_cipher = None
 ROOT = Path(SPECPATH)
 
-a = Analysis(
-    [str(ROOT / "run.py")],
-    pathex=[str(ROOT / "src")],
-    binaries=[],
-    datas=[],
-    hiddenimports=[
-        "PySide6.QtCore",
-        "PySide6.QtGui",
-        "PySide6.QtWidgets",
-        "matplotlib.backends.backend_qtagg",
-        "matplotlib.backends.backend_agg",
-        "mpl_toolkits.mplot3d",
-        "scipy.stats",
-        "scipy.special._cdflib",
-        "sympy",
-    ],
-    hookspath=[],
-    hooksconfig={},
-    runtime_hooks=[],
-    excludes=[
+HAS_PYSIDE6 = importlib.util.find_spec("PySide6") is not None
+HAS_PYQT6 = importlib.util.find_spec("PyQt6") is not None
+
+if HAS_PYSIDE6:
+    qt_hidden = ["PySide6.QtCore", "PySide6.QtGui", "PySide6.QtWidgets"]
+    qt_excludes = [
+        "PyQt6",
+        "PyQt5",
         "PySide6.QtWebEngineCore",
         "PySide6.QtWebEngineWidgets",
         "PySide6.QtWebEngineQuick",
@@ -49,6 +38,43 @@ a = Analysis(
         "PySide6.QtSerialPort",
         "PySide6.QtSql",
         "PySide6.QtTest",
+    ]
+elif HAS_PYQT6:
+    qt_hidden = ["PyQt6.QtCore", "PyQt6.QtGui", "PyQt6.QtWidgets", "PyQt6.sip"]
+    qt_excludes = [
+        "PySide6",
+        "PyQt5",
+        "PyQt6.QtWebEngineCore",
+        "PyQt6.QtWebEngineWidgets",
+        "PyQt6.Qt3DCore",
+        "PyQt6.QtMultimedia",
+        "PyQt6.QtQml",
+        "PyQt6.QtQuick",
+        "PyQt6.QtSql",
+        "PyQt6.QtTest",
+    ]
+else:
+    raise RuntimeError("Neither PySide6 nor PyQt6 is installed in the build environment.")
+
+a = Analysis(
+    [str(ROOT / "run.py")],
+    pathex=[str(ROOT / "src")],
+    binaries=[],
+    datas=[],
+    hiddenimports=qt_hidden
+    + [
+        "matplotlib.backends.backend_qtagg",
+        "matplotlib.backends.backend_agg",
+        "mpl_toolkits.mplot3d",
+        "scipy.stats",
+        "scipy.special._cdflib",
+        "sympy",
+    ],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=qt_excludes
+    + [
         "tkinter",
         "IPython",
         "jupyter",

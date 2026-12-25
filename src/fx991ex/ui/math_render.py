@@ -8,7 +8,8 @@ from functools import lru_cache
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
-from PySide6.QtGui import QImage, QPixmap
+
+from fx991ex.ui.qt_compat import QImage, QPixmap
 
 
 def _sanitize_for_mathtext(latex: str) -> str:

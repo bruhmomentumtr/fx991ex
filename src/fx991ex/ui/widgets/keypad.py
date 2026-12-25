@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
+from fx991ex.ui.qt_compat import QGridLayout, QHBoxLayout, QPushButton, QVBoxLayout, QWidget, Signal
 
 
 @dataclass(frozen=True)

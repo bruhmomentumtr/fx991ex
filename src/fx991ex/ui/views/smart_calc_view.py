@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtWidgets import (
+from fx991ex.ui.qt_compat import (
     QCheckBox,
     QFrame,
     QHBoxLayout,
@@ -12,8 +11,11 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSplitter,
+    Qt,
+    QTimer,
     QVBoxLayout,
     QWidget,
+    Signal,
 )
 
 from ...core.calculator import ScientificCalculator

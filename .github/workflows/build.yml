@@ -123,9 +123,84 @@ jobs:
             *.tar.gz
           retention-days: 30
 
+  build-rpi-arm64:
+    name: Build Raspberry Pi 64-bit (ARM64 / Pi 3, 4, 5, Zero 2 W)
+    needs: lint-and-test
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build & test natively inside Raspberry Pi OS Bookworm (arm64)
+        run: |
+          chmod +x packaging/build_rpi_container.sh
+          docker run --rm --platform linux/arm64 \
+            -v "${{ github.workspace }}:/work" \
+            -w /work \
+            dtcooper/raspberrypi-os:bookworm \
+            bash packaging/build_rpi_container.sh arm64
+
+      - name: Upload Raspberry Pi ARM64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FX991EX-Omni-rpi-arm64
+          path: FX991EX-Omni-rpi-arm64.tar.gz
+          retention-days: 30
+
+  build-rpi-armv6:
+    name: Build Raspberry Pi 32-bit (ARMv6 / Pi Zero, Pi 1, Pi 2, Pi 3, Pi 4)
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU for ARM 32-bit emulation
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm
+
+      - name: Build & verify native ARMv6 binary inside Raspbian Bookworm
+        run: |
+          chmod +x packaging/build_rpi_container.sh
+          docker run --rm --platform linux/arm/v7 \
+            -v "${{ github.workspace }}:/work" \
+            -w /work \
+            dtcooper/raspberrypi-os:bookworm \
+            bash packaging/build_rpi_container.sh armv6
+
+      - name: Upload Raspberry Pi ARMv6 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FX991EX-Omni-rpi-armv6
+          path: FX991EX-Omni-rpi-armv6.tar.gz
+          retention-days: 30
+
+  build-deb:
+    name: Build Raspberry Pi OS / Debian Package (.deb)
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build universal Raspberry Pi / Debian .deb package
+        run: |
+          chmod +x packaging/build_deb.sh
+          ./packaging/build_deb.sh 1.0.0
+          dpkg-deb --info fx991ex-omni_1.0.0_all.deb
+          dpkg-deb --contents fx991ex-omni_1.0.0_all.deb
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fx991ex-omni-rpi-debian-deb
+          path: fx991ex-omni_*.deb
+          retention-days: 30
+
   release:
     name: Publish GitHub Release
-    needs: build
+    needs: [build, build-rpi-arm64, build-rpi-armv6, build-deb]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -137,7 +212,7 @@ jobs:
       - name: Flatten release files
         run: |
           mkdir -p release_files
-          find artifacts -type f \( -name "*.zip" -o -name "*.tar.gz" \) -exec cp {} release_files/ \;
+          find artifacts -type f \( -name "*.zip" -o -name "*.tar.gz" -o -name "*.deb" \) -exec cp {} release_files/ \;
           ls -lh release_files
 
       - name: Create GitHub Release

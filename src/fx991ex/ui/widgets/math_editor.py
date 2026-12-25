@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import (
+from fx991ex.ui.qt_compat import (
+    QApplication,
     QColor,
     QFont,
     QFontMetricsF,
@@ -19,8 +19,14 @@ from PySide6.QtGui import (
     QPainter,
     QPainterPath,
     QPen,
+    QPointF,
+    QRectF,
+    QSizePolicy,
+    Qt,
+    QTimer,
+    QWidget,
+    Signal,
 )
-from PySide6.QtWidgets import QApplication, QSizePolicy, QWidget
 
 from ...core.math_ast import (
     BigOpNode,

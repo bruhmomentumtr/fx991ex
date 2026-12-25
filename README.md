@@ -58,4 +58,30 @@ pyinstaller --clean --noconfirm fx991ex.spec
 
 Her `main` güncellemesinde ve `v*` etiketinde GitHub Actions otomatik olarak:
 1. `ruff` kod kalitesi kontrolü ve `pytest` (CAS + GUI offscreen) testlerini çalıştırır.
-2. **Windows (`.exe`)**, **Linux (binary `.tar.gz`)** ve **macOS (`.app.zip`)** sürümlerini derleyip Actions Artifacts (ve etiketlerde GitHub Release) olarak yayınlar.
+2. Şu platformlar için hazır paketler üretip Actions Artifacts (ve etiketlerde GitHub Release) olarak yayınlar:
+   - **Windows (x64):** `FX991EX-Omni-windows-x64.zip` (`FX991EX-Omni.exe`)
+   - **Linux (x64):** `FX991EX-Omni-linux-x64.tar.gz`
+   - **macOS (arm64):** `FX991EX-Omni-macos-arm64.zip` (`FX991EX-Omni.app`)
+   - **Raspberry Pi 64-bit (`arm64` — Pi 3 / 4 / 5 / Zero 2 W):** `FX991EX-Omni-rpi-arm64.tar.gz`
+   - **Raspberry Pi 32-bit (`armv6` — Pi Zero / Pi 1 / Pi 2 / Pi 3 / Pi 4):** `FX991EX-Omni-rpi-armv6.tar.gz` (`Tag_CPU_arch: v6` ELF doğrulamalı)
+   - **Raspberry Pi OS / Debian Paketi (`.deb` — ARMv6 / ARMv7 / ARM64 / x64):** `fx991ex-omni_1.0.0_all.deb`
+
+### Raspberry Pi Kurulumu (Pi Zero / Pi 1 ARMv6 dahil)
+
+Özellikle **512 MB RAM'li Raspberry Pi Zero / Pi 1** cihazlarda sistemin kendi yerel ARMv6 Qt6/NumPy/SciPy paketlerini kullanan `.deb` paketi en hızlı açılış ve en düşük bellek kullanımını sağlar:
+
+```bash
+sudo apt update
+sudo apt install ./fx991ex-omni_1.0.0_all.deb
+fx991ex-omni
+```
+
+Veya kurulum gerektirmeyen tek dosya ikili (standalone binary) kullanmak için:
+
+```bash
+# 32-bit Raspberry Pi OS (ARMv6 — Pi Zero / 1 / 2 / 3 / 4):
+tar -xzf FX991EX-Omni-rpi-armv6.tar.gz && ./FX991EX-Omni
+
+# 64-bit Raspberry Pi OS (ARM64 — Pi 3 / 4 / 5 / Zero 2 W):
+tar -xzf FX991EX-Omni-rpi-arm64.tar.gz && ./FX991EX-Omni
+```

@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import (
+from fx991ex.ui.qt_compat import (
     QFileDialog,
     QHBoxLayout,
     QHeaderView,
@@ -13,6 +12,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem,
     QVBoxLayout,
     QWidget,
+    Signal,
 )
 
 from ...core.history import HistoryManager

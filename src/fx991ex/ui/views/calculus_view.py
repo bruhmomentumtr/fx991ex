@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import sympy as sp
-from PySide6.QtWidgets import (
+
+from fx991ex.ui.qt_compat import (
     QComboBox,
     QHBoxLayout,
     QLabel,

@@ -7,10 +7,9 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("MPLBACKEND", "QtAgg")
 
-from PySide6.QtWidgets import QApplication
-
 from fx991ex.ui.main_window import MainWindow
 from fx991ex.ui.math_render import render_latex_pixmap
+from fx991ex.ui.qt_compat import QApplication
 
 
 def test_latex_renderer_offline() -> None:

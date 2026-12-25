@@ -38,5 +38,6 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# App local data
+# App local data & packaging outputs
 *.log
+*.deb

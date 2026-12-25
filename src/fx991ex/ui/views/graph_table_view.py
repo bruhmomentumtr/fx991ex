@@ -6,7 +6,8 @@ import csv
 
 import numpy as np
 import sympy as sp
-from PySide6.QtWidgets import (
+
+from fx991ex.ui.qt_compat import (
     QDoubleSpinBox,
     QFileDialog,
     QHBoxLayout,
