@@ -27,7 +27,7 @@ PYI_DIR="$(find /tmp/pyi_src -maxdepth 1 -type d -name 'pyinstaller-*' | head -n
 
 (
   cd "${PYI_DIR}/bootloader"
-  python3 ./waf distclean all --target-arch=32bit || { cat build/config.log || true; exit 1; }
+  python3 ./waf distclean all || { cat build/config.log || true; exit 1; }
 )
 
 pip3 install --break-system-packages --no-cache-dir altgraph pyinstaller-hooks-contrib
