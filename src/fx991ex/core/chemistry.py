@@ -1,0 +1,225 @@
+"""Periodic table (all 118 elements) & chemical formula molar mass / composition analyzer."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Element:
+    number: int
+    symbol: str
+    name: str
+    mass: float
+    category: str
+
+
+# Compact, accurate IUPAC atomic weights for all 118 elements
+_ELEMENT_DATA: list[tuple[int, str, str, float, str]] = [
+    (1, "H", "Hydrogen", 1.008, "Nonmetal"),
+    (2, "He", "Helium", 4.0026, "Noble Gas"),
+    (3, "Li", "Lithium", 6.94, "Alkali Metal"),
+    (4, "Be", "Beryllium", 9.0122, "Alkaline Earth"),
+    (5, "B", "Boron", 10.81, "Metalloid"),
+    (6, "C", "Carbon", 12.011, "Nonmetal"),
+    (7, "N", "Nitrogen", 14.007, "Nonmetal"),
+    (8, "O", "Oxygen", 15.999, "Nonmetal"),
+    (9, "F", "Fluorine", 18.998, "Halogen"),
+    (10, "Ne", "Neon", 20.180, "Noble Gas"),
+    (11, "Na", "Sodium", 22.990, "Alkali Metal"),
+    (12, "Mg", "Magnesium", 24.305, "Alkaline Earth"),
+    (13, "Al", "Aluminium", 26.982, "Post-Transition"),
+    (14, "Si", "Silicon", 28.085, "Metalloid"),
+    (15, "P", "Phosphorus", 30.974, "Nonmetal"),
+    (16, "S", "Sulfur", 32.06, "Nonmetal"),
+    (17, "Cl", "Chlorine", 35.45, "Halogen"),
+    (18, "Ar", "Argon", 39.948, "Noble Gas"),
+    (19, "K", "Potassium", 39.098, "Alkali Metal"),
+    (20, "Ca", "Calcium", 40.078, "Alkaline Earth"),
+    (21, "Sc", "Scandium", 44.956, "Transition Metal"),
+    (22, "Ti", "Titanium", 47.867, "Transition Metal"),
+    (23, "V", "Vanadium", 50.942, "Transition Metal"),
+    (24, "Cr", "Chromium", 51.996, "Transition Metal"),
+    (25, "Mn", "Manganese", 54.938, "Transition Metal"),
+    (26, "Fe", "Iron", 55.845, "Transition Metal"),
+    (27, "Co", "Cobalt", 58.933, "Transition Metal"),
+    (28, "Ni", "Nickel", 58.693, "Transition Metal"),
+    (29, "Cu", "Copper", 63.546, "Transition Metal"),
+    (30, "Zn", "Zinc", 65.38, "Transition Metal"),
+    (31, "Ga", "Gallium", 69.723, "Post-Transition"),
+    (32, "Ge", "Germanium", 72.630, "Metalloid"),
+    (33, "As", "Arsenic", 74.922, "Metalloid"),
+    (34, "Se", "Selenium", 78.971, "Nonmetal"),
+    (35, "Br", "Bromine", 79.904, "Halogen"),
+    (36, "Kr", "Krypton", 83.798, "Noble Gas"),
+    (37, "Rb", "Rubidium", 85.468, "Alkali Metal"),
+    (38, "Sr", "Strontium", 87.62, "Alkaline Earth"),
+    (39, "Y", "Yttrium", 88.906, "Transition Metal"),
+    (40, "Zr", "Zirconium", 91.224, "Transition Metal"),
+    (41, "Nb", "Niobium", 92.906, "Transition Metal"),
+    (42, "Mo", "Molybdenum", 95.95, "Transition Metal"),
+    (43, "Tc", "Technetium", 98.0, "Transition Metal"),
+    (44, "Ru", "Ruthenium", 101.07, "Transition Metal"),
+    (45, "Rh", "Rhodium", 102.91, "Transition Metal"),
+    (46, "Pd", "Palladium", 106.42, "Transition Metal"),
+    (47, "Ag", "Silver", 107.87, "Transition Metal"),
+    (48, "Cd", "Cadmium", 112.41, "Transition Metal"),
+    (49, "In", "Indium", 114.82, "Post-Transition"),
+    (50, "Sn", "Tin", 118.71, "Post-Transition"),
+    (51, "Sb", "Antimony", 121.76, "Metalloid"),
+    (52, "Te", "Tellurium", 127.60, "Metalloid"),
+    (53, "I", "Iodine", 126.90, "Halogen"),
+    (54, "Xe", "Xenon", 131.29, "Noble Gas"),
+    (55, "Cs", "Cesium", 132.91, "Alkali Metal"),
+    (56, "Ba", "Barium", 137.33, "Alkaline Earth"),
+    (57, "La", "Lanthanum", 138.91, "Lanthanide"),
+    (58, "Ce", "Cerium", 140.12, "Lanthanide"),
+    (59, "Pr", "Praseodymium", 140.91, "Lanthanide"),
+    (60, "Nd", "Neodymium", 144.24, "Lanthanide"),
+    (61, "Pm", "Promethium", 145.0, "Lanthanide"),
+    (62, "Sm", "Samarium", 150.36, "Lanthanide"),
+    (63, "Eu", "Europium", 151.96, "Lanthanide"),
+    (64, "Gd", "Gadolinium", 157.25, "Lanthanide"),
+    (65, "Tb", "Terbium", 158.93, "Lanthanide"),
+    (66, "Dy", "Dysprosium", 162.50, "Lanthanide"),
+    (67, "Ho", "Holmium", 164.93, "Lanthanide"),
+    (68, "Er", "Erbium", 167.26, "Lanthanide"),
+    (69, "Tm", "Thulium", 168.93, "Lanthanide"),
+    (70, "Yb", "Ytterbium", 173.05, "Lanthanide"),
+    (71, "Lu", "Lutetium", 174.97, "Lanthanide"),
+    (72, "Hf", "Hafnium", 178.49, "Transition Metal"),
+    (73, "Ta", "Tantalum", 180.95, "Transition Metal"),
+    (74, "W", "Tungsten", 183.84, "Transition Metal"),
+    (75, "Re", "Rhenium", 186.21, "Transition Metal"),
+    (76, "Os", "Osmium", 190.23, "Transition Metal"),
+    (77, "Ir", "Iridium", 192.22, "Transition Metal"),
+    (78, "Pt", "Platinum", 195.08, "Transition Metal"),
+    (79, "Au", "Gold", 196.97, "Transition Metal"),
+    (80, "Hg", "Mercury", 200.59, "Transition Metal"),
+    (81, "Tl", "Thallium", 204.38, "Post-Transition"),
+    (82, "Pb", "Lead", 207.2, "Post-Transition"),
+    (83, "Bi", "Bismuth", 208.98, "Post-Transition"),
+    (84, "Po", "Polonium", 209.0, "Post-Transition"),
+    (85, "At", "Astatine", 210.0, "Halogen"),
+    (86, "Rn", "Radon", 222.0, "Noble Gas"),
+    (87, "Fr", "Francium", 223.0, "Alkali Metal"),
+    (88, "Ra", "Radium", 226.0, "Alkaline Earth"),
+    (89, "Ac", "Actinium", 227.0, "Actinide"),
+    (90, "Th", "Thorium", 232.04, "Actinide"),
+    (91, "Pa", "Protactinium", 231.04, "Actinide"),
+    (92, "U", "Uranium", 238.03, "Actinide"),
+    (93, "Np", "Neptunium", 237.0, "Actinide"),
+    (94, "Pu", "Plutonium", 244.0, "Actinide"),
+    (95, "Am", "Americium", 243.0, "Actinide"),
+    (96, "Cm", "Curium", 247.0, "Actinide"),
+    (97, "Bk", "Berkelium", 247.0, "Actinide"),
+    (98, "Cf", "Californium", 251.0, "Actinide"),
+    (99, "Es", "Einsteinium", 252.0, "Actinide"),
+    (100, "Fm", "Fermium", 257.0, "Actinide"),
+    (101, "Md", "Mendelevium", 258.0, "Actinide"),
+    (102, "No", "Nobelium", 259.0, "Actinide"),
+    (103, "Lr", "Lawrencium", 266.0, "Actinide"),
+    (104, "Rf", "Rutherfordium", 267.0, "Transition Metal"),
+    (105, "Db", "Dubnium", 268.0, "Transition Metal"),
+    (106, "Sg", "Seaborgium", 269.0, "Transition Metal"),
+    (107, "Bh", "Bohrium", 270.0, "Transition Metal"),
+    (108, "Hs", "Hassium", 277.0, "Transition Metal"),
+    (109, "Mt", "Meitnerium", 278.0, "Transition Metal"),
+    (110, "Ds", "Darmstadtium", 281.0, "Transition Metal"),
+    (111, "Rg", "Roentgenium", 282.0, "Transition Metal"),
+    (112, "Cn", "Copernicium", 285.0, "Transition Metal"),
+    (113, "Nh", "Nihonium", 286.0, "Post-Transition"),
+    (114, "Fl", "Flerovium", 289.0, "Post-Transition"),
+    (115, "Mc", "Moscovium", 290.0, "Post-Transition"),
+    (116, "Lv", "Livermorium", 293.0, "Post-Transition"),
+    (117, "Ts", "Tennessine", 294.0, "Halogen"),
+    (118, "Og", "Oganesson", 294.0, "Noble Gas"),
+]
+
+ELEMENTS: list[Element] = [Element(*row) for row in _ELEMENT_DATA]
+ELEMENT_BY_SYMBOL: dict[str, Element] = {el.symbol: el for el in ELEMENTS}
+
+
+@dataclass
+class MolarMassReport:
+    formula: str
+    molar_mass: float
+    counts: dict[str, int]
+    percentages: dict[str, float]
+
+
+def parse_chemical_formula(formula: str) -> dict[str, int]:
+    """Parse chemical formulas including parentheses and hydrates like CuSO4·5H2O, Ca(OH)2."""
+    s = formula.strip().replace(" ", "")
+    if not s:
+        raise ValueError("Empty chemical formula")
+
+    # Handle hydrate dots (·, *, .)
+    parts = re.split(r"[·*•\.]", s)
+    total: dict[str, int] = {}
+    for part in parts:
+        if not part:
+            continue
+        m_lead = re.match(r"^(\d+)(.+)$", part)
+        mult = int(m_lead.group(1)) if m_lead else 1
+        sub = m_lead.group(2) if m_lead else part
+        counts = _parse_subformula(sub)
+        for el, cnt in counts.items():
+            total[el] = total.get(el, 0) + cnt * mult
+    return total
+
+
+def _parse_subformula(s: str) -> dict[str, int]:
+    tokens = re.findall(r"[A-Z][a-z]?|\d+|\(|\)|\[|\]", s)
+    if "".join(tokens) != s:
+        raise ValueError(f"Invalid characters in formula: '{s}'")
+
+    stack: list[dict[str, int]] = [{}]
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok in ("(", "["):
+            stack.append({})
+            i += 1
+        elif tok in (")", "]"):
+            if len(stack) < 2:
+                raise ValueError("Unmatched closing parenthesis")
+            group = stack.pop()
+            mult = 1
+            if i + 1 < len(tokens) and tokens[i + 1].isdigit():
+                mult = int(tokens[i + 1])
+                i += 1
+            for el, cnt in group.items():
+                stack[-1][el] = stack[-1].get(el, 0) + cnt * mult
+            i += 1
+        elif tok[0].isupper():
+            if tok not in ELEMENT_BY_SYMBOL:
+                raise ValueError(f"Unknown chemical element: '{tok}'")
+            mult = 1
+            if i + 1 < len(tokens) and tokens[i + 1].isdigit():
+                mult = int(tokens[i + 1])
+                i += 1
+            stack[-1][tok] = stack[-1].get(tok, 0) + mult
+            i += 1
+        else:
+            raise ValueError(f"Unexpected token '{tok}' in formula")
+
+    if len(stack) != 1:
+        raise ValueError("Unclosed parenthesis in formula")
+    return stack[0]
+
+
+def analyze_molar_mass(formula: str) -> MolarMassReport:
+    counts = parse_chemical_formula(formula)
+    total_mass = sum(ELEMENT_BY_SYMBOL[el].mass * cnt for el, cnt in counts.items())
+    percentages = {
+        el: (ELEMENT_BY_SYMBOL[el].mass * cnt / total_mass) * 100.0 if total_mass > 0 else 0.0
+        for el, cnt in counts.items()
+    }
+    return MolarMassReport(
+        formula=formula,
+        molar_mass=total_mass,
+        counts=counts,
+        percentages=percentages,
+    )

@@ -1,0 +1,183 @@
+"""Bilingual (Turkish / English) localization strings for FX-991EX Omni Studio."""
+
+from __future__ import annotations
+
+_CURRENT_LANG = "tr"
+
+TRANSLATIONS: dict[str, dict[str, str]] = {
+    "tr": {
+        "app_title": "FX-991EX Omni Studio",
+        "app_subtitle": "ClassWiz + Photomath + WolframAlpha",
+        # Sidebar Modes
+        "mode_smart": "Akıllı Hesapla",
+        "mode_smart_sub": "ClassWiz + Adım Adım + Wolfram",
+        "mode_equation": "Denklem & Eşitsizlik",
+        "mode_equation_sub": "Polinom, Sistem, ODE",
+        "mode_calculus": "Kalkülüs & Analiz",
+        "mode_calculus_sub": "Türev, İntegral, Limit, Seri",
+        "mode_graph": "Grafik & Tablo",
+        "mode_graph_sub": "2D, Polar, Parametrik, 3D",
+        "mode_matrix": "Matris & Vektör",
+        "mode_matrix_sub": "6×6 Matris, RREF, Özdeğer",
+        "mode_stats": "İstatistik & Dağılım",
+        "mode_stats_sub": "Regresyon, Normal, Binom",
+        "mode_complex_base": "Kompleks & Base-N",
+        "mode_complex_base_sub": "a+bi, Argand, HEX/BIN/IEEE",
+        "mode_spreadsheet": "Elektronik Tablo",
+        "mode_spreadsheet_sub": "Formül, CSV, Hızlı Grafik",
+        "mode_tools": "Sabitler & Araçlar",
+        "mode_tools_sub": "47 Sabit, Birim, Kimya, Müh.",
+        "mode_history": "Geçmiş & Notlar",
+        "mode_history_sub": "Arama, Favori, Dışa Aktar",
+        # Header controls
+        "angle_deg": "DEG (Derece)",
+        "angle_rad": "RAD (Radyan)",
+        "angle_grad": "GRAD",
+        "theme_dark": "Karanlık Tema",
+        "theme_light": "Aydınlık Tema",
+        "keypad_toggle": "Tuş Takımı",
+        "solve_btn": "Çöz / Hesapla",
+        "clear_btn": "Temizle",
+        "copy_btn": "Kopyala",
+        "copy_latex": "LaTeX Kopyala",
+        "copied": "Kopyalandı!",
+        "steps_title": "Adım Adım Çözüm (Photomath Modu)",
+        "show_steps": "Adımları Göster",
+        "hide_steps": "Adımları Gizle",
+        "smart_placeholder": "Her şeyi yazın: x^2 - 5x + 6 = 0 | türev x^3*sin(x) | integral 0..pi sin(x) | 120 km/h to m/s | mol kütlesi H2SO4",
+        "quick_examples": "Hızlı Örnekler",
+        "natural_preview": "Doğal Görünüm (Natural Textbook)",
+        "exact_result": "Kesin Sonuç",
+        "decimal_approx": "Ondalık Yaklaşım",
+        "input_interp": "Girdi Yorumu",
+        "alt_forms": "Alternatif Biçimler",
+        "properties": "Özellikler & Dönüşümler",
+        "graph_preview": "İnteraktif Grafik",
+        "error_title": "Hata",
+        "no_results": "Başlamak için bir ifade veya soru yazın ya da aşağıdaki ClassWiz tuş takımını kullanın.",
+        "compute": "Hesapla",
+        "plot": "Grafik Çiz",
+        "export_csv": "CSV Dışa Aktar",
+        "import_csv": "CSV İçe Aktar",
+        "export_md": "Markdown Dışa Aktar",
+        "insert_to_calc": "Hesaplayıcıya Aktar",
+        "variables": "Değişkenler",
+        "status_ready": "Hazır — FX-991EX Omni CAS Motoru Aktif",
+        # Step titles
+        "step_original": "Verilen İfade",
+        "step_identify": "Katsayıları ve Türü Belirle",
+        "step_discriminant": "Diskriminantı (Δ) Hesapla",
+        "step_quadratic_formula": "İkinci Derece Kök Formülünü Uygula",
+        "step_isolate": "Bilinmeyeni Yalnız Bırak",
+        "step_factor": "Çarpanlara Ayır",
+        "step_roots": "Kökleri Bul",
+        "step_result": "Nihai Sonuç",
+        "step_rule_apply": "Kuralı Uygula",
+        "step_simplify": "İfadeyi Sadeleştir",
+        "step_antiderivative": "Belirsiz İntegrali (İlkel Fonksiyonu) Bul",
+        "step_ftc": "Sınırları Yerine Koy — Newton-Leibniz (F(b) - F(a))",
+        "step_direct_sub": "Doğrudan Yerine Koymayı Dene",
+        "step_lhopital": "Belirsizlik Tespit Edildi — L'Hôpital Kuralını Uygula",
+        "step_row_ops": "Gauss-Jordan Satır İşlemleri (RREF)",
+        "step_eval": "Değeri Hesapla",
+        "step_convert": "Birim / Biçim Dönüşümü",
+        "step_check_ineq": "Kritik Noktalar ve İşaret İncelemesi",
+    },
+    "en": {
+        "app_title": "FX-991EX Omni Studio",
+        "app_subtitle": "ClassWiz + Photomath + WolframAlpha",
+        # Sidebar Modes
+        "mode_smart": "Smart Calculate",
+        "mode_smart_sub": "ClassWiz + Step-by-Step + Wolfram",
+        "mode_equation": "Equations & ODE",
+        "mode_equation_sub": "Poly, Systems, Inequalities",
+        "mode_calculus": "Calculus Studio",
+        "mode_calculus_sub": "Diff, Integral, Limit, Series",
+        "mode_graph": "Graph & Table",
+        "mode_graph_sub": "2D, Polar, Parametric, 3D",
+        "mode_matrix": "Matrix & Vector",
+        "mode_matrix_sub": "6×6 Matrix, RREF, Eigen",
+        "mode_stats": "Stats & Dist",
+        "mode_stats_sub": "Regression, Normal, Binomial",
+        "mode_complex_base": "Complex & Base-N",
+        "mode_complex_base_sub": "a+bi, Argand, HEX/BIN/IEEE",
+        "mode_spreadsheet": "Spreadsheet",
+        "mode_spreadsheet_sub": "Formulas, CSV, Quick Plot",
+        "mode_tools": "Constants & Tools",
+        "mode_tools_sub": "47 CODATA, Units, Chem, Eng",
+        "mode_history": "History & Notes",
+        "mode_history_sub": "Search, Favorites, Export",
+        # Header controls
+        "angle_deg": "DEG (Degrees)",
+        "angle_rad": "RAD (Radians)",
+        "angle_grad": "GRAD",
+        "theme_dark": "Dark Theme",
+        "theme_light": "Light Theme",
+        "keypad_toggle": "Keypad",
+        "solve_btn": "Solve / Compute",
+        "clear_btn": "Clear",
+        "copy_btn": "Copy",
+        "copy_latex": "Copy LaTeX",
+        "copied": "Copied!",
+        "steps_title": "Step-by-Step Solution (Photomath Mode)",
+        "show_steps": "Show Steps",
+        "hide_steps": "Hide Steps",
+        "smart_placeholder": "Type anything: x^2 - 5x + 6 = 0 | diff x^3*sin(x) | integrate sin(x) from 0 to pi | 120 km/h to m/s | molar mass H2SO4",
+        "quick_examples": "Quick Examples",
+        "natural_preview": "Natural Textbook Display",
+        "exact_result": "Exact Result",
+        "decimal_approx": "Decimal Approximation",
+        "input_interp": "Input Interpretation",
+        "alt_forms": "Alternate Forms",
+        "properties": "Properties & Conversions",
+        "graph_preview": "Interactive Graph",
+        "error_title": "Error",
+        "no_results": "Type any math expression or query above, or use the Casio ClassWiz keypad below.",
+        "compute": "Compute",
+        "plot": "Plot Graph",
+        "export_csv": "Export CSV",
+        "import_csv": "Import CSV",
+        "export_md": "Export Markdown",
+        "insert_to_calc": "Send to Calculator",
+        "variables": "Variables",
+        "status_ready": "Ready — FX-991EX Omni CAS Engine Active",
+        # Step titles
+        "step_original": "Given Expression",
+        "step_identify": "Identify Coefficients & Type",
+        "step_discriminant": "Compute Discriminant (Δ)",
+        "step_quadratic_formula": "Apply Quadratic Formula",
+        "step_isolate": "Isolate the Unknown",
+        "step_factor": "Factor Expression",
+        "step_roots": "Find Roots",
+        "step_result": "Final Result",
+        "step_rule_apply": "Apply Rule",
+        "step_simplify": "Simplify Expression",
+        "step_antiderivative": "Find Antiderivative",
+        "step_ftc": "Evaluate Bounds — Fundamental Theorem (F(b) - F(a))",
+        "step_direct_sub": "Try Direct Substitution",
+        "step_lhopital": "Indeterminate Form Detected — Apply L'Hôpital's Rule",
+        "step_row_ops": "Gauss-Jordan Row Operations (RREF)",
+        "step_eval": "Evaluate Value",
+        "step_convert": "Unit / Format Conversion",
+        "step_check_ineq": "Critical Points & Sign Analysis",
+    },
+}
+
+
+def get_lang() -> str:
+    return _CURRENT_LANG
+
+
+def set_lang(lang: str) -> None:
+    global _CURRENT_LANG
+    if lang in TRANSLATIONS:
+        _CURRENT_LANG = lang
+
+
+def tr(key: str, default: str | None = None) -> str:
+    lang_map = TRANSLATIONS.get(_CURRENT_LANG, TRANSLATIONS["en"])
+    if key in lang_map:
+        return lang_map[key]
+    if key in TRANSLATIONS["en"]:
+        return TRANSLATIONS["en"][key]
+    return default if default is not None else key
